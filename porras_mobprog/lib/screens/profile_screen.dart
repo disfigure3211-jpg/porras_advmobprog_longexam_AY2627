@@ -9,11 +9,13 @@ import '../services/post_service.dart';
 class ProfileScreen extends StatefulWidget {
   final String userName;
   final int userId;
+  final String userImage;
 
   const ProfileScreen({
     super.key,
     this.userName = 'John Roy Porras',
     this.userId = 1,
+    this.userImage = '',
   });
 
   @override
@@ -123,9 +125,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: CircleAvatar(
                     radius: 50,
                     backgroundColor: FB_LIGHT_PRIMARY,
-                    backgroundImage: const AssetImage(
-                      'assets/images/c9a0d0c3-d169-40e1-80ba-5a8d3c4cd4df.jpg',
-                    ),
+                    backgroundImage: widget.userImage.isNotEmpty
+                        ? NetworkImage(widget.userImage)
+                        : const AssetImage(
+                            'assets/images/c9a0d0c3-d169-40e1-80ba-5a8d3c4cd4df.jpg',
+                          ),
                   ),
                 ),
               ],

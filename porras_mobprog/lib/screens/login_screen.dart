@@ -78,6 +78,7 @@ void dispose() {
             arguments: {
               'name': profileName,
               'userId': authenticatedUser.id,
+              'userImage': authenticatedUser.image,
             },
           );
         }

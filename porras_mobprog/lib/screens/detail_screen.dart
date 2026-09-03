@@ -4,6 +4,7 @@ import '../widgets/constants.dart';
 import '../widgets/custom_font.dart';
 import '../models/comment.dart';
 import '../services/post_service.dart';
+import '../services/user_service.dart';
 
 class PostDetailsScreen extends StatefulWidget {
   final String userName;
@@ -35,12 +36,29 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
   List<Comment> _comments = [];
   bool _isLoadingComments = false;
   String? _commentsError;
+  String _currentUserName = 'You';
 
   @override
   void initState() {
     super.initState();
     likes = widget.initialLikes;
+    _loadCurrentUserName();
     if (widget.postId != null) _loadComments();
+  }
+
+  Future<void> _loadCurrentUserName() async {
+    final savedUser = await UserService().loadSavedUser();
+    if (!mounted) return;
+
+    final fullName = [savedUser?.firstName, savedUser?.lastName]
+        .where((value) => value != null && value.trim().isNotEmpty)
+        .join(' ');
+
+    setState(() {
+      _currentUserName = fullName.isNotEmpty
+          ? fullName
+          : (savedUser?.username.isNotEmpty == true ? savedUser!.username : 'You');
+    });
   }
 
   @override
@@ -76,12 +94,14 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
         Comment(
           id: DateTime.now().millisecondsSinceEpoch,
           body: text,
-          username: 'You',
+          username: _currentUserName,
         ),
       ];
       _commentController.clear();
     });
   }
+
+  int get _displayedCommentCount => _comments.length;
 
   void toggleLike() {
     setState(() {
@@ -145,7 +165,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                 ),
                 SizedBox(width: 15.w),
                 CustomFont(
-                  text: '${widget.numComments} Comments',
+                  text: '$_displayedCommentCount Comments',
                   fontSize: 13.sp,
                   color: FB_TEXT_COLOR_GREY,
                 ),

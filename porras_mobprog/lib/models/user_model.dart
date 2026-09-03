@@ -6,6 +6,7 @@ class User {
   final String firstName;
   final String lastName;
   final String token; // Crucial for storing session details
+  final String image;
 
   User({
     required this.id,
@@ -14,6 +15,7 @@ class User {
     required this.firstName,
     required this.lastName,
     required this.token,
+    required this.image,
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -24,6 +26,19 @@ class User {
       firstName: json['firstName'] ?? '',
       lastName: json['lastName'] ?? '',
       token: json['accessToken'] ?? json['token'] ?? '', // Handles both old and new DummyJSON specs
+      image: json['image'] ?? '',
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'username': username,
+      'email': email,
+      'firstName': firstName,
+      'lastName': lastName,
+      'token': token,
+      'image': image,
+    };
   }
 }

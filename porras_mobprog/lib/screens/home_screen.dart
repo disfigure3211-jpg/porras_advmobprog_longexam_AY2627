@@ -3,13 +3,16 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../widgets/constants.dart';
 import '../widgets/custom_font.dart';
+import '../models/user_model.dart';
 import 'newsfeed_screen.dart';
 import 'notification_screen.dart';
 import 'profile_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final User? savedUser;
+
+  const HomeScreen({super.key, this.savedUser});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -20,14 +23,20 @@ class _HomeScreenState extends State<HomeScreen> {
   late final PageController _pageController = PageController();
   String _currentUserName = "John Roy Porras";
   int _currentUserId = 1;
+  String _currentUserImage = '';
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final args = ModalRoute.of(context)?.settings.arguments;
-    if (args is Map<String, dynamic>) {
+    if (widget.savedUser != null) {
+      _currentUserName = '${widget.savedUser!.firstName} ${widget.savedUser!.lastName}'.trim();
+      _currentUserId = widget.savedUser!.id;
+      _currentUserImage = widget.savedUser!.image;
+    } else if (args is Map<String, dynamic>) {
       _currentUserName = args['name'] as String? ?? _currentUserName;
       _currentUserId = args['userId'] as int? ?? _currentUserId;
+      _currentUserImage = args['userImage'] as String? ?? _currentUserImage;
     } else if (args is String) {
       _currentUserName = args;
     }
@@ -82,7 +91,11 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           const NewsFeedScreen(),
           const NotificationScreen(),
-          ProfileScreen(userName: _currentUserName, userId: _currentUserId),
+          ProfileScreen(
+            userName: _currentUserName,
+            userId: _currentUserId,
+            userImage: _currentUserImage,
+          ),
         ],
       ),
       bottomNavigationBar: BottomNavigationBar(

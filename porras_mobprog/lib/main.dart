@@ -5,12 +5,20 @@ import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/newsfeed_screen.dart';
 import 'screens/register_screen.dart';
+import 'models/user_model.dart';
+import 'services/user_service.dart';
 import 'widgets/constants.dart';
 
-void main() => runApp(const PorrasFacebook());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final savedUser = await UserService().loadSavedUser();
+  runApp(PorrasFacebook(savedUser: savedUser));
+}
 
 class PorrasFacebook extends StatelessWidget {
-  const PorrasFacebook({super.key});
+  final User? savedUser;
+
+  const PorrasFacebook({super.key, this.savedUser});
 
   @override
   Widget build(BuildContext context) {
@@ -36,12 +44,14 @@ class PorrasFacebook extends StatelessWidget {
               unselectedItemColor: FB_TEXT_COLOR_GREY,
             ),
           ),
-          initialRoute: '/login',
+          initialRoute: savedUser == null ? '/login' : '/home',
           routes: {
             '/login': (context) => const LoginPage(),
             '/register': (context) => const RegisterScreen(),
             '/newsfeed': (context) => const NewsFeedScreen(),
-            '/home': (context) => const HomeScreen(),
+            '/home': (context) => HomeScreen(
+                  savedUser: savedUser,
+                ),
           },
         );
       },

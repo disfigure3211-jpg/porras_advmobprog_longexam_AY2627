@@ -1,59 +1,108 @@
 import 'package:flutter/material.dart';
+import '../models/post.dart';
+import '../services/post_service.dart';
 import '../widgets/constants.dart';
 import '../widgets/custom_font.dart';
 import 'detail_screen.dart';
 
-class NewsFeedScreen extends StatelessWidget {
+const List<String> _feedImages = [
+  'assets/images/193a82d3-8407-4014-9161-b7e6aebf5aca.jpg',
+  'assets/images/47810426-675f-4c8b-8959-f1883b7a6740.jpg',
+  'assets/images/5edca251-c3ab-4b97-9a86-88b26b0523ad.jpg',
+  'assets/images/65f27ab2-fb93-494a-94ce-81d12e8be498.jpg',
+  'assets/images/9f3fad14-5ecd-4b50-841e-30254988b540.jpg',
+  'assets/images/a2e55061-2f28-4a1d-878f-c6c97e32ed69.jpg',
+  'assets/images/a7a9e606-94e5-4938-bc50-89f4bd6e036d.jpg',
+  'assets/images/c336ab91-5a54-41a6-8a81-15e5cda5208f.jpg',
+  'assets/images/c9a0d0c3-d169-40e1-80ba-5a8d3c4cd4df.jpg',
+  'assets/images/f4b34eb2-c8a8-4ee1-b485-a6cabe843cac.jpg',
+  'assets/images/hellstar.jpeg',
+  'assets/images/owl.jpg',
+];
+
+class NewsFeedScreen extends StatefulWidget {
   const NewsFeedScreen({super.key});
 
   @override
+  State<NewsFeedScreen> createState() => _NewsFeedScreenState();
+}
+
+class _NewsFeedScreenState extends State<NewsFeedScreen> {
+  final PostService _postService = PostService();
+  late Future<List<Post>> _postsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _postsFuture = _postService.fetchPosts();
+  }
+
+  Future<void> _refreshPosts() async {
+    setState(() {
+      _postsFuture = _postService.fetchPosts();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ListView(
-      children: const [
-        _StatusCard(
-          userName: 'John Roy Porras',
-          postContent: 'Nagugutom ako',
-          numLikes: 43,
-          numComments: 13,
-          date: 'December 1',
-          imagePath: 'assets/images/f4b34eb2-c8a8-4ee1-b485-a6cabe843cac.jpg',
-          postId: 1,
-        ),
-        _StatusCard(
-          userName: 'NETTSPEND',
-          postContent: 'NOTHING LIKE UUU',
-          numLikes: 12932,
-          numComments: 542,
-          date: 'November 28',
-          imagePath: 'assets/images/a7a9e606-94e5-4938-bc50-89f4bd6e036d.jpg',
-          postId: 2,
-        ),
-        _StatusCard(
-          userName: 'Lebron James',
-          postContent: 'LETS GO MERALCO BOLTS!!',
-          numLikes: 431528,
-          numComments: 5344,
-          date: 'November 1',
-          postId: 3,
-        ),
-        _StatusCard(
-          userName: 'Renji Abarai',
-          postContent: 'i hate hollows </3',
-          numLikes: 231,
-          numComments: 1,
-          date: 'October 28',
-          imagePath: 'assets/images/9f3fad14-5ecd-4b50-841e-30254988b540.jpg',
-          postId: 4,
-        ),
-        _StatusCard(
-          userName: 'Cheska Salazar',
-          postContent: 'LETS GO NU!!!!',
-          numLikes: 32,
-          numComments: 0,
-          date: 'January 9',
-          postId: 5,
-        ),
-      ],
+    return RefreshIndicator(
+      onRefresh: _refreshPosts,
+      child: FutureBuilder<List<Post>>(
+        future: _postsFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.hasError) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.error_outline, color: FB_TEXT_COLOR_GREY),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Unable to load posts',
+                    style: const TextStyle(color: FB_TEXT_COLOR_WHITE),
+                  ),
+                  TextButton(
+                    onPressed: _refreshPosts,
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          final posts = snapshot.data ?? const <Post>[];
+          if (posts.isEmpty) {
+            return const Center(
+              child: Text(
+                'No posts available',
+                style: TextStyle(color: FB_TEXT_COLOR_WHITE),
+              ),
+            );
+          }
+
+          return ListView.builder(
+            itemCount: posts.length,
+            itemBuilder: (context, index) {
+              final post = posts[index];
+              final imagePath = _feedImages[index % _feedImages.length];
+
+              return _StatusCard(
+                userName: post.userName.isNotEmpty ? post.userName : 'User #${post.userId}',
+                postContent: post.body,
+                numLikes: post.reactions,
+                numComments: 0,
+                date: 'Recently',
+                imagePath: imagePath,
+                postId: post.id,
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }
